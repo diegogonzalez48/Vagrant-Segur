@@ -1,0 +1,116 @@
+---
+# Laboratori 2 · Bastionatge bàsic d'AlmaLinux 10 amb Ansible.
+# Ansible és idempotent: si el tornes a executar, només canvia el que no compleix.
+- name: Bastionatge d'AlmaLinux 10
+  hosts: all
+  become: true
+
+  handlers:
+    - name: Valida i reinicia sshd
+      ansible.builtin.shell: sshd -t && systemctl restart sshd
+      changed_when: true
+
+    - name: Carrega les regles d'auditoria
+      ansible.builtin.command: augenrules --load
+      changed_when: true
+
+  tasks:
+    - name: Actualitzacions de seguretat
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        security: true
+        update_only: true
+
+    - name: SELinux en mode enforcing amb la política targeted
+      ansible.posix.selinux:
+        policy: targeted
+        state: enforcing
+
+    - name: Paquets d'auditoria i gestió
+      ansible.builtin.dnf:
+        name:
+          - firewalld
+          - audit
+          - policycoreutils-python-utils
+          - openscap-scanner
+          - scap-security-guide
+        state: present
+
+    - name: firewalld actiu
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Treu serveis que no calen de la zona public
+      ansible.posix.firewalld:
+        zone: public
+        service: "{{ item }}"
+        state: disabled
+        permanent: true
+        immediate: true
+      loop:
+        - cockpit
+        - dhcpv6-client
+
+    - name: Deixa SSH obert a la zona public
+      ansible.posix.firewalld:
+        zone: public
+        service: ssh
+        state: enabled
+        permanent: true
+        immediate: true
+
+    - name: Configuració de SSH (01- perquè sshd fa servir el primer valor que troba)
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/01-bastionat.conf
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          MaxAuthTries 3
+          LoginGraceTime 30
+          X11Forwarding no
+          AllowAgentForwarding no
+      notify: Valida i reinicia sshd
+
+    - name: Regles d'auditoria per a fitxers crítics
+      ansible.builtin.copy:
+        dest: /etc/audit/rules.d/50-lab.rules
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          -w /etc/passwd -p wa -k identitat
+          -w /etc/shadow -p wa -k identitat
+          -w /etc/sudoers -p wa -k sudo
+          -w /etc/sudoers.d/ -p wa -k sudo
+          -w /etc/ssh/sshd_config.d/ -p wa -k ssh
+          -w /etc/selinux/ -p wa -k selinux
+      notify: Carrega les regles d'auditoria
+
+    - name: Paràmetres del nucli
+      ansible.posix.sysctl:
+        name: "{{ item.nom }}"
+        value: "{{ item.valor }}"
+        sysctl_file: /etc/sysctl.d/60-bastionat.conf
+        reload: true
+      loop:
+        - {nom: net.ipv4.conf.all.accept_redirects, valor: "0"}
+        - {nom: net.ipv4.conf.all.send_redirects, valor: "0"}
+        - {nom: net.ipv4.conf.all.log_martians, valor: "1"}
+        - {nom: kernel.kptr_restrict, valor: "2"}
+        - {nom: kernel.dmesg_restrict, valor: "1"}
+
+    - name: Política criptogràfica del sistema (només la mostra)
+      ansible.builtin.command: update-crypto-policies --show
+      register: politica
+      changed_when: false
+
+    - name: Resum
+      ansible.builtin.debug:
+        msg: "SELinux enforcing, firewalld actiu, SSH bastionat. Política criptogràfica: {{ politica.stdout }}"

@@ -1,0 +1,44 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+#
+# Exemple 02 · Diverses màquines i una xarxa interna aïllada
+# Dues Ubuntu 26.04 connectades per una xarxa interna de VirtualBox ("lab").
+# La xarxa interna no arriba ni a l'amfitrió ni a la xarxa de l'aula.
+#
+# Ús:  vagrant up            → crea les dues màquines
+#      vagrant up srv01      → només una
+#      vagrant ssh cli01 -c "ping -c 3 192.168.10.10"
+
+BOX_REPO = ENV["BOX_REPO"]
+
+MAQUINES = {
+  "srv01" => { ip: "192.168.10.10", memoria: 1024 },
+  "cli01" => { ip: "192.168.10.20", memoria: 1024 },
+}
+
+Vagrant.configure("2") do |config|
+  if BOX_REPO
+    config.vm.box     = "centre/ubuntu-26.04"
+    config.vm.box_url = "#{BOX_REPO}/ubuntu-26.04.json"
+  else
+    config.vm.box = "bento/ubuntu-26.04"
+  end
+  config.vm.ignore_box_vagrantfile = true
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  MAQUINES.each do |nom, opcions|
+    config.vm.define nom do |m|
+      m.vm.hostname = nom
+      # virtualbox__intnet → xarxa interna de VirtualBox (aïllada).
+      m.vm.network "private_network", ip: opcions[:ip], virtualbox__intnet: "lab"
+
+      m.vm.provider "virtualbox" do |vb|
+        vb.name   = "vagrant-02-#{nom}"
+        vb.memory = opcions[:memoria]
+        vb.cpus   = 1
+        vb.linked_clone = true
+        vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled", "--drag-and-drop", "disabled"]
+      end
+    end
+  end
+end

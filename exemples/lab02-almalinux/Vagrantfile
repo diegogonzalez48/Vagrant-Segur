@@ -1,0 +1,50 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+#
+# Laboratori 2 · AlmaLinux 10: SELinux, firewalld i auditoria CIS amb OpenSCAP
+# 1. vagrant up        → crea la màquina, puja el playbook i l'aplica amb Ansible
+# 2. vagrant provision --provision-with openscap
+#                      → passa el perfil CIS i deixa l'informe HTML dins la màquina
+
+BOX_REPO = ENV["BOX_REPO"]
+
+# Si l'ordinador no té CPU x86-64-v3 (p. ex. Opteron), fes servir la variant v2:
+#   ALMA_BOX=almalinux/10-x86_64_v2 vagrant up
+ALMA_BOX = ENV.fetch("ALMA_BOX", "almalinux/10")
+
+Vagrant.configure("2") do |config|
+  if BOX_REPO
+    config.vm.box     = "centre/almalinux-10"
+    config.vm.box_url = "#{BOX_REPO}/almalinux-10.json"
+  else
+    config.vm.box = ALMA_BOX
+    # Catàleg propi d'AlmaLinux (substitueix el registre de HashiCorp des del 31/12/2026).
+    config.vm.box_server_url = "https://vagrant.almalinux.org"
+  end
+  config.vm.ignore_box_vagrantfile = true
+  config.vm.hostname = "alma01"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.network "private_network", ip: "192.168.56.21"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name   = "vagrant-lab02-alma01"
+    vb.memory = 2048 # OpenSCAP necessita memòria
+    vb.cpus   = 2
+    vb.linked_clone = true
+    vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled", "--drag-and-drop", "disabled"]
+    vb.customize ["modifyvm", :id, "--audio-enabled", "off", "--vrde", "off"]
+  end
+
+  # Sense carpeta compartida, el playbook es puja amb el provisionador "file".
+  config.vm.provision "puja-ansible", type: "file", source: "ansible", destination: "/tmp/ansible"
+  config.vm.provision "prepara", type: "shell", path: "provision/prepara-ansible.sh"
+
+  config.vm.provision "bastionat", type: "ansible_local" do |ansible|
+    ansible.install           = false          # ja l'ha instal·lat prepara-ansible.sh
+    ansible.provisioning_path = "/tmp/ansible"
+    ansible.playbook          = "bastionat.yml"
+    ansible.become            = true
+  end
+
+  config.vm.provision "openscap", type: "shell", path: "provision/openscap.sh", run: "never"
+end

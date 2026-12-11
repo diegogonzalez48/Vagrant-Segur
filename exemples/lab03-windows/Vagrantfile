@@ -1,0 +1,49 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+#
+# Laboratori 3 · Windows Server 2025 (o Windows 11) amb WinRM i PowerShell
+# Cal una box de Windows feta al centre (vegeu la pàgina "Boxes" del web).
+#   vagrant up
+#   vagrant provision --provision-with bastionat
+#   vagrant provision --provision-with comprova
+#
+# Per fer servir Windows 11 en lloc de Windows Server 2025:
+#   WIN_BOX=windows-11 vagrant up
+
+# Per defecte, les boxes es busquen a la carpeta exemples/boxes del repositori.
+CARPETA_BOXES = File.expand_path("../boxes", __dir__)
+BOX_REPO = ENV.fetch("BOX_REPO", (CARPETA_BOXES.start_with?("/") ? "file://" : "file:///") + CARPETA_BOXES)
+WIN_BOX  = ENV.fetch("WIN_BOX", "windows-server-2025")
+
+Vagrant.configure("2") do |config|
+  config.vm.box     = "centre/#{WIN_BOX}"
+  config.vm.box_url = "#{BOX_REPO}/#{WIN_BOX}.json"
+  config.vm.ignore_box_vagrantfile = true
+
+  config.vm.hostname      = "win01"
+  config.vm.guest         = :windows
+  config.vm.communicator  = "winrm"
+  config.vm.boot_timeout  = 900 # Windows triga a arrencar la primera vegada
+
+  # Credencials de la box. Només serveixen dins del laboratori i NO s'han de fer servir enlloc més.
+  config.winrm.username = ENV.fetch("WIN_USER", "vagrant")
+  config.winrm.password = ENV.fetch("WIN_PASS", "vagrant")
+  config.winrm.transport = :negotiate          # no envia la contrasenya en clar (Basic)
+  config.winrm.basic_auth_only = false
+
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.network "private_network", ip: "192.168.56.10"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name   = "vagrant-lab03-win01"
+    vb.memory = 4096
+    vb.cpus   = 2
+    vb.gui    = true # útil per veure l'arrencada; es pot posar a false
+    vb.linked_clone = true
+    vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled", "--drag-and-drop", "disabled"]
+    vb.customize ["modifyvm", :id, "--audio-enabled", "off", "--vrde", "off"]
+  end
+
+  config.vm.provision "bastionat", type: "shell", path: "provision/bastionat.ps1", privileged: true, run: "never"
+  config.vm.provision "comprova",  type: "shell", path: "provision/comprova.ps1",  privileged: true, run: "never"
+end

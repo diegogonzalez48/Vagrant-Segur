@@ -1,0 +1,49 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+#
+# Laboratori 1 · Bastionatge d'Ubuntu 26.04 LTS
+# 1. vagrant up                       → crea la màquina i fa l'auditoria inicial (Lynis)
+# 2. vagrant provision --provision-with bastionat
+#                                     → aplica les mesures de bastionatge
+# 3. vagrant provision --provision-with comprova
+#                                     → comprova les mesures i repeteix l'auditoria
+
+BOX_REPO = ENV["BOX_REPO"]
+
+Vagrant.configure("2") do |config|
+  if BOX_REPO
+    config.vm.box     = "centre/ubuntu-26.04"
+    config.vm.box_url = "#{BOX_REPO}/ubuntu-26.04.json"
+  else
+    config.vm.box = "bento/ubuntu-26.04"
+  end
+  config.vm.ignore_box_vagrantfile = true
+  config.vm.hostname = "ubu01"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  # Xarxa només amb l'amfitrió (host-only). VirtualBox només hi permet 192.168.56.0/21.
+  config.vm.network "private_network", ip: "192.168.56.22"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name   = "vagrant-lab01-ubu01"
+    vb.memory = 1024
+    vb.cpus   = 1
+    vb.linked_clone = true
+    vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled", "--drag-and-drop", "disabled"]
+    vb.customize ["modifyvm", :id, "--audio-enabled", "off", "--vrde", "off"]
+  end
+
+  # Línia de base: instal·la Lynis i desa l'auditoria inicial.
+  config.vm.provision "linia-base", type: "shell", inline: <<-SHELL
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -q
+    apt-get -y -q install lynis
+    lynis audit system --quick --no-colors > /root/lynis-abans.txt 2>&1 || true
+    grep -i "hardening index" /root/lynis-abans.txt || true
+  SHELL
+
+  # Aquests dos només s'executen quan els demanes amb --provision-with.
+  config.vm.provision "bastionat", type: "shell", path: "provision/bastionat.sh", run: "never"
+  config.vm.provision "comprova",  type: "shell", path: "provision/comprova.sh",  run: "never"
+end

@@ -1,0 +1,61 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+#
+# Exemple 01 · La primera màquina virtual amb Vagrant
+# Ubuntu 26.04 LTS sobre VirtualBox, amb uns quants ajustos de seguretat.
+#
+# Ús:  vagrant up      → crea i arrenca la màquina
+#      vagrant ssh     → hi entra per SSH
+#      vagrant halt    → l'atura
+#      vagrant destroy → l'esborra
+
+# Repositori de boxes del centre (opcional). Exemples:
+#   BOX_REPO=http://boxes.empresa.lab       (servidor web del centre)
+#   BOX_REPO=file:///Z:/boxes               (carpeta compartida a Windows)
+# Si no es defineix, es fa servir la box pública de Bento.
+BOX_REPO = ENV["BOX_REPO"]
+
+Vagrant.configure("2") do |config|
+  if BOX_REPO
+    config.vm.box     = "centre/ubuntu-26.04"
+    config.vm.box_url = "#{BOX_REPO}/ubuntu-26.04.json"
+  else
+    config.vm.box = "bento/ubuntu-26.04"
+  end
+
+  # Seguretat: no carreguem el Vagrantfile que porta la box (és codi Ruby que s'executaria a l'amfitrió).
+  config.vm.ignore_box_vagrantfile = true
+
+  config.vm.hostname = "ubu01"
+
+  # Seguretat: la carpeta del projecte NO es comparteix amb la màquina.
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  # Un port reenviat només accessible des del mateix ordinador (127.0.0.1), mai des de la xarxa de l'aula.
+  config.vm.network "forwarded_port", guest: 80, host: 8080, host_ip: "127.0.0.1"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name   = "vagrant-01-ubu01"
+    vb.memory = 1024
+    vb.cpus   = 1
+    vb.gui    = false
+    vb.linked_clone = true # clon enllaçat: arrenca més de pressa i ocupa menys disc
+
+    # Seguretat: tanquem canals entre l'amfitrió i la màquina que no fan falta.
+    vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled"]
+    vb.customize ["modifyvm", :id, "--drag-and-drop", "disabled"]
+    vb.customize ["modifyvm", :id, "--audio-enabled", "off"]
+    vb.customize ["modifyvm", :id, "--usb-ohci", "off", "--usb-ehci", "off", "--usb-xhci", "off"]
+    vb.customize ["modifyvm", :id, "--vrde", "off"]
+  end
+
+  # Aprovisionament mínim: actualitzar i instal·lar un servidor web per provar el port reenviat.
+  config.vm.provision "shell", inline: <<-SHELL
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get -y upgrade
+    apt-get -y install nginx
+    echo "<h1>Hola des de $(hostname)</h1>" > /var/www/html/index.html
+  SHELL
+end

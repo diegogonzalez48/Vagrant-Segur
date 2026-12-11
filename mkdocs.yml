@@ -1,0 +1,85 @@
+site_name: Vagrant segur
+site_description: Guia pràctica per aprendre Vagrant amb VirtualBox des de la ciberseguretat (Ubuntu 26.04 LTS, AlmaLinux 10 i Windows) – CFGS ASIX perfil ciberseguretat
+site_author: Diego González
+site_url: https://diegogonzalez48.github.io/Vagrant-Segur/
+repo_url: https://github.com/diegogonzalez48/Vagrant-Segur
+repo_name: Vagrant-Segur
+edit_uri: edit/main/docs/
+docs_dir: docs
+theme:
+  name: material
+  language: ca
+  # Fonts del sistema: el navegador no contacta amb Google Fonts.
+  font: false
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Mode fosc
+    - scheme: slate
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clar
+nav:
+  - Inici: index.md
+  - "Comença aquí":
+      - "Vagrant el 2026: estat i futur": context-2026.md
+      - "1 · Instal·lació segura": installacio.md
+      - "2 · El primer Vagrantfile": primer-vagrantfile.md
+      - "3 · Conceptes clau": conceptes.md
+  - "Aprèn a fons":
+      - "4 · Xarxes i aïllament": xarxes.md
+      - "5 · Aprovisionament": aprovisionament.md
+      - "6 · Boxes: d'on surten i com fer-les": boxes.md
+      - "7 · Seguretat de Vagrant": seguretat.md
+  - "Laboratoris de ciberseguretat":
+      - "Lab 1 · Bastionatge d'Ubuntu 26.04": laboratoris/lab01-ubuntu.md
+      - "Lab 2 · AlmaLinux 10: SELinux i OpenSCAP": laboratoris/lab02-almalinux.md
+      - "Lab 3 · Windows Server 2025 i Windows 11": laboratoris/lab03-windows.md
+      - "Lab 4 · Xarxa segmentada amb tallafocs": laboratoris/lab04-xarxa.md
+  - Annexos:
+      - "A · libvirt/KVM": annexos/libvirt.md
+      - "B · Hyper-V": annexos/hyperv.md
+      - "C · VMware Workstation": annexos/vmware.md
+      - "D · Docker com a proveïdor": annexos/docker.md
+      - "E · Alternatives a Vagrant": annexos/alternatives.md
+      - "F · Xuleta d'ordres": annexos/xuleta.md
+      - "G · Resolució de problemes": annexos/problemes.md
+  - Bibliografia oficial: bibliografia.md
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  # Inclou els fitxers de exemples/ dins les pàgines: el codi del web i el del repositori són el mateix.
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true

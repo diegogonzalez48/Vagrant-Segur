@@ -1,0 +1,86 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+#
+# Laboratori 4 · Xarxa segmentada amb tallafocs (WAN · LAN · DMZ)
+# Mateixa topologia que el laboratori de 0378:
+#
+#             wan 10.0.0.0/24                         dmz 172.16.0.0/24
+#   kali (.66) ───────────── (.2) fw01 (.1) ───────────── web01 (.10)
+#                                  │ (.1)
+#                            lan 192.168.10.0/24
+#                                  │
+#                              pc01 (.20)
+#
+# Les tres xarxes són xarxes internes de VirtualBox: no arriben ni a l'amfitrió ni a l'aula.
+#   vagrant up                 → fw01, web01 i pc01
+#   vagrant up kali            → la màquina atacant (només quan calgui; ocupa més)
+#   vagrant ssh kali -c "sudo nmap -sS -Pn 172.16.0.10 192.168.10.20"
+
+BOX_REPO = ENV["BOX_REPO"]
+
+def box_ubuntu(vm)
+  if BOX_REPO
+    vm.box     = "centre/ubuntu-26.04"
+    vm.box_url = "#{BOX_REPO}/ubuntu-26.04.json"
+  else
+    vm.box = "bento/ubuntu-26.04"
+  end
+end
+
+def maquina(m, nom, memoria)
+  m.vm.hostname = nom
+  m.vm.provider "virtualbox" do |vb|
+    vb.name   = "vagrant-lab04-#{nom}"
+    vb.memory = memoria
+    vb.cpus   = 1
+    vb.linked_clone = true
+    vb.customize ["modifyvm", :id, "--clipboard-mode", "disabled", "--drag-and-drop", "disabled"]
+    vb.customize ["modifyvm", :id, "--audio-enabled", "off", "--vrde", "off"]
+  end
+end
+
+Vagrant.configure("2") do |config|
+  config.vm.ignore_box_vagrantfile = true
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.define "fw01", primary: true do |m|
+    box_ubuntu(m.vm)
+    maquina(m, "fw01", 1024)
+    m.vm.network "private_network", ip: "10.0.0.2",     virtualbox__intnet: "wan"
+    m.vm.network "private_network", ip: "192.168.10.1", virtualbox__intnet: "lan"
+    m.vm.network "private_network", ip: "172.16.0.1",   virtualbox__intnet: "dmz"
+    m.vm.provision "tallafocs", type: "shell", path: "provision/fw01.sh"
+  end
+
+  config.vm.define "web01" do |m|
+    box_ubuntu(m.vm)
+    maquina(m, "web01", 1024)
+    m.vm.network "private_network", ip: "172.16.0.10", virtualbox__intnet: "dmz"
+    m.vm.provision "web", type: "shell", path: "provision/web01.sh"
+    m.vm.provision "rutes", type: "shell", path: "provision/rutes.sh",
+      args: ["172.16.0.1", "192.168.10.0/24", "10.0.0.0/24"], run: "always"
+  end
+
+  config.vm.define "pc01" do |m|
+    box_ubuntu(m.vm)
+    maquina(m, "pc01", 1024)
+    m.vm.network "private_network", ip: "192.168.10.20", virtualbox__intnet: "lan"
+    m.vm.provision "eines", type: "shell", inline: "apt-get update -q && apt-get -y -q install curl nmap netcat-openbsd"
+    m.vm.provision "rutes", type: "shell", path: "provision/rutes.sh",
+      args: ["192.168.10.1", "172.16.0.0/24", "10.0.0.0/24"], run: "always"
+  end
+
+  # Màquina atacant. Compromís ètic: només s'ataquen les màquines d'aquest laboratori.
+  config.vm.define "kali", autostart: false do |m|
+    if BOX_REPO
+      m.vm.box     = "centre/kali-rolling"
+      m.vm.box_url = "#{BOX_REPO}/kali-rolling.json"
+    else
+      m.vm.box = "kalilinux/rolling"
+    end
+    maquina(m, "kali", 2048)
+    m.vm.network "private_network", ip: "10.0.0.66", virtualbox__intnet: "wan"
+    m.vm.provision "rutes", type: "shell", path: "provision/rutes.sh",
+      args: ["10.0.0.2", "172.16.0.0/24", "192.168.10.0/24"], run: "always"
+  end
+end

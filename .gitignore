@@ -1,0 +1,7 @@
+site/
+.venv/
+__pycache__/
+.cache/
+.vagrant/
+*.box
+exemples/boxes/*.json
