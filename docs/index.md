@@ -69,3 +69,6 @@ Tots els exemples fan servir sistemes amb suport llarg: **Ubuntu 26.04 LTS**, **
 | Ubuntu | 26.04 LTS | Suport estàndard fins al 2031 |
 | AlmaLinux | 10.x | Compatible amb RHEL 10; suport fins al 2035 |
 | Windows | Server 2025 i 11 | Imatges d'avaluació de Microsoft per al laboratori |
+
+!!! note "Llicència i autoria"
+    Material docent de Diego González (curs 2026-27), amb llicència [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca). Les marques són dels seus propietaris.
