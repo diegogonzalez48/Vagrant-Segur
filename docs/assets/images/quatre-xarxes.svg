@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Quina xarxa, i qui et veu</title>
+<desc id="d">Amb NAT la màquina surt a internet i ningú no hi entra. Amb host-only només la veu l&#x27;amfitrió. Amb xarxa interna només es veuen les màquines entre elles. Amb pont, tota l&#x27;aula la veu.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="428" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Quina xarxa, i qui et veu</text>
+<rect x="28" y="66" width="744" height="60" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.7"/>
+<text x="44" y="93" font-size="16" fill="#00695c" text-anchor="start" font-weight="700">NAT</text>
+<text x="44" y="113" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">per defecte</text>
+<rect x="220" y="77" width="40" height="27" rx="3" fill="#00695c"/><rect x="224" y="81" width="32" height="19" fill="#fff"/><path d="M236 104h8v5h7v4h-22v-4h7z" fill="#00695c"/>
+<polyline points="268,96 330,96" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<path d="M340 116a15 15 0 0 1 1-30a22 22 0 0 1 41-6a17 17 0 0 1 25 14a11 11 0 0 1 1 22z" fill="#f1f5f6" stroke="#48606a" stroke-width="2.2"/>
+<text x="456" y="93" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Surt. Ningú no hi entra</text>
+<text x="456" y="113" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">instal·lar programes</text>
+<circle cx="744" cy="96" r="13" fill="#00695c"/><path d="M738 96l4 5l8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="28" y="136" width="744" height="60" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.7"/>
+<text x="44" y="163" font-size="16" fill="#00695c" text-anchor="start" font-weight="700">Host-only</text>
+<text x="44" y="183" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">192.168.56.0/24</text>
+<rect x="220" y="147" width="40" height="27" rx="3" fill="#00695c"/><rect x="224" y="151" width="32" height="19" fill="#fff"/><path d="M236 174h8v5h7v4h-22v-4h7z" fill="#00695c"/>
+<polyline points="268,166 330,166" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)" marker-start="url(#f00695c)"/>
+<rect x="340" y="147" width="40" height="27" rx="3" fill="#17313a"/><rect x="344" y="151" width="32" height="19" fill="#fff"/><path d="M356 174h8v5h7v4h-22v-4h7z" fill="#17313a"/>
+<text x="456" y="163" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Només la veu l&#x27;amfitrió</text>
+<text x="456" y="183" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">administrar-la</text>
+<circle cx="744" cy="166" r="13" fill="#00695c"/><path d="M738 166l4 5l8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="28" y="206" width="744" height="60" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.7"/>
+<text x="44" y="233" font-size="16" fill="#0b57a4" text-anchor="start" font-weight="700">Interna</text>
+<text x="44" y="253" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">intnet «lan»</text>
+<rect x="220" y="217" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="224" y="221" width="32" height="19" fill="#fff"/><path d="M236 244h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<polyline points="268,236 330,236" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="340" y="217" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="344" y="221" width="32" height="19" fill="#fff"/><path d="M356 244h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<text x="456" y="233" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Només les altres màquines</text>
+<text x="456" y="253" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">atac i defensa</text>
+<circle cx="744" cy="236" r="13" fill="#00695c"/><path d="M738 236l4 5l8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="28" y="276" width="744" height="60" rx="9" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.7"/>
+<text x="44" y="303" font-size="16" fill="#b3261e" text-anchor="start" font-weight="700">Pont</text>
+<text x="44" y="323" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">public_network</text>
+<rect x="220" y="287" width="40" height="27" rx="3" fill="#b3261e"/><rect x="224" y="291" width="32" height="19" fill="#fff"/><path d="M236 314h8v5h7v4h-22v-4h7z" fill="#b3261e"/>
+<polyline points="268,306 330,306" fill="none" stroke="#b3261e" stroke-width="3" stroke-linejoin="round" marker-end="url(#fb3261e)" marker-start="url(#fb3261e)"/>
+<rect x="336" y="287" width="40" height="27" rx="3" fill="#48606a"/><rect x="340" y="291" width="32" height="19" fill="#fff"/><path d="M352 314h8v5h7v4h-22v-4h7z" fill="#48606a"/>
+<rect x="366" y="287" width="40" height="27" rx="3" fill="#48606a"/><rect x="370" y="291" width="32" height="19" fill="#fff"/><path d="M382 314h8v5h7v4h-22v-4h7z" fill="#48606a"/>
+<rect x="396" y="287" width="40" height="27" rx="3" fill="#48606a"/><rect x="400" y="291" width="32" height="19" fill="#fff"/><path d="M412 314h8v5h7v4h-22v-4h7z" fill="#48606a"/>
+<text x="456" y="303" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Tota l&#x27;aula la veu</text>
+<text x="456" y="323" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">gairebé mai</text>
+<circle cx="744" cy="306" r="13" fill="#b3261e"/><path d="M739 301l10 10m0-10l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<rect x="28" y="354" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="378" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Un port reenviat sense host_ip també s&#x27;obre a tota l&#x27;aula: posa-hi sempre host_ip: &quot;127.0.0.1&quot;.</text>
+<text x="44" y="400" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Les màquines vulnerables, només a la xarxa interna.</text>
+</svg>
