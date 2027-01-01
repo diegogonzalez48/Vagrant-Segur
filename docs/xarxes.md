@@ -13,13 +13,7 @@ arribar a la màquina**.
 | **Xarxa interna** | `private_network`, ip:, `virtualbox__intnet:` | Només les VM connectades a la mateixa xarxa interna | **Laboratoris d'atac i defensa** |
 | **Pont** (*bridged*) | `public_network` | **Tota la xarxa física** (l'aula, el centre) | Gairebé mai; vegeu l'avís |
 
-```text
-                    ┌─────────────────────── amfitrió ────────────────────────┐
-  Internet ◄── NAT ─┤ VM ── host-only 192.168.56.0/24 ── amfitrió             │
-                    │ VM ══ intnet "lan" ══ VM          (l'amfitrió no la veu)│
-  Aula ◄── pont ────┤ VM  (com si fos un ordinador més de l'aula)             │
-                    └─────────────────────────────────────────────────────────┘
-```
+[![NAT, host-only, interna i pont: qui pot veure la màquina en cada cas](assets/images/quatre-xarxes.svg){ width="800" loading=lazy }](assets/images/quatre-xarxes.svg)
 
 ## Ports reenviats: sempre amb `host_ip`
 

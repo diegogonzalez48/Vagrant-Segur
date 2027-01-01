@@ -9,10 +9,7 @@ Tots els exemples fan servir sistemes amb suport llarg: **Ubuntu 26.04 LTS**, **
     màquines virtuals que s'hi descriuen, les connecta en xarxa i les configura. Si l'esborres i el tornes
     a executar, obtens exactament el mateix laboratori. És **infraestructura com a codi** al teu ordinador.
 
-```text
- Vagrantfile ─► vagrant up ─► VM a partir d'una box ─► xarxa ─► aprovisionament ─► laboratori
- (text a Git)                 (VirtualBox)                      (shell, Ansible…)
-```
+[![Del Vagrantfile a la màquina configurada, i destroy per tornar a començar](assets/images/cami-vagrant.svg){ width="800" loading=lazy }](assets/images/cami-vagrant.svg)
 
 ## Per què aprendre'l des de la seguretat
 
